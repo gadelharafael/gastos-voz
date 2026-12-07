@@ -9,7 +9,7 @@ const CORS = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const { texto, pessoas, hoje } = await req.json();
+    const { texto, pessoas, categorias, hoje } = await req.json();
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -22,9 +22,9 @@ Deno.serve(async (req) => {
         max_tokens: 300,
         system:
           `Extraia um lancamento de gasto de uma frase falada em portugues. Responda SOMENTE JSON: ` +
-          `{"descricao":string curta,"valor":numero em reais,"pessoa":uma de ${JSON.stringify(pessoas)} (quem pagou/de quem e a conta),` +
-          `"categoria":uma de [Alimentacao,Construcao,Transporte,Saude,Casa,Lazer,Outros],"data":"AAAA-MM-DD"}. ` +
-          `Hoje e ${hoje}. Se nao houver data na frase use hoje. Se nao houver pessoa use null.`,
+          `{"descricao":string curta,"valor":numero em reais,"pagador":"Rafael" | "Edilson" | "Dividido" (quem pagou; "Dividido" se a frase disser dividido/meio a meio; null se nao citar),` +
+          `"categoria":uma de ${JSON.stringify(categorias ?? ["Outros"])},"data":"AAAA-MM-DD"}. ` +
+          `Hoje e ${hoje}. Se nao houver data na frase use hoje.`,
         messages: [{ role: "user", content: String(texto).slice(0, 500) }],
       }),
     });
