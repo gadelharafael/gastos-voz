@@ -9,7 +9,7 @@ const CORS = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const { texto, pessoas, categorias, hoje } = await req.json();
+    const { texto, pessoas, categorias, hoje, modo, listas } = await req.json();
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -20,8 +20,12 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: "claude-haiku-5-5",
         max_tokens: 300,
-        system:
-          `Extraia um lancamento de gasto de uma frase falada em portugues. Responda SOMENTE JSON: ` +
+        system: modo === "lista"
+          ? `Voce organiza listas de compras/tarefas faladas em portugues. Responda SOMENTE JSON: ` +
+            `{"lista": nome curto da lista se o usuario pediu para criar/usar uma lista especifica (ex.: "Churrasco"), senao null,` +
+            ` "itens": [strings curtas, uma por item, com quantidade se citada, primeira letra maiuscula]}. ` +
+            `Listas existentes: ${JSON.stringify(listas ?? [])}. Se a frase citar uma lista existente, use exatamente esse nome.`
+          : `Extraia um lancamento de gasto de uma frase falada em portugues. Responda SOMENTE JSON: ` +
           `{"descricao":string curta,"valor":numero em reais,"pagador":"Rafael" | "Edilson" | "Dividido" (quem pagou; "Dividido" se a frase disser dividido/meio a meio; null se nao citar),` +
           `"categoria":uma de ${JSON.stringify(categorias ?? ["Outros"])},"data":"AAAA-MM-DD"}. ` +
           `Hoje e ${hoje}. Se nao houver data na frase use hoje.`,
