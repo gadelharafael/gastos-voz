@@ -74,6 +74,7 @@ input[type=search]{margin:0}
 .conta{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mut)}.conta span{color:var(--ouro);font-weight:600;text-transform:capitalize}
 .topo{justify-content:center;margin:6px 0 4px}.logo{width:84px;height:84px}
 .conta{justify-content:center;margin:0 0 14px}
+.toast.hide{display:none}
 </style>
 </head>
 <body>
@@ -179,7 +180,7 @@ $('entrar').onclick = async () => {
   if (!error) { $('sn').value=''; iniciar(); }
 };
 $('sn').onkeydown = e => { if (e.key==='Enter') $('entrar').click(); };
-$('sair').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); iniciar(); };
+$('sair').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); $('toast').classList.add('hide'); ultimo=null; iniciar(); };
 $('altsenha').onclick = e => { e.preventDefault(); $('senha').classList.toggle('hide'); $('nserro').textContent=''; };
 $('ns-x').onclick = () => $('senha').classList.add('hide');
 $('ns-ok').onclick = async () => {
@@ -371,7 +372,7 @@ async function processar(t){
   carregar();
 }
 $('toast').onclick = async e => {
-  const id = e.target.id; if (!ultimo || !id) return;
+  const id = (e.target.closest('button')||{}).id; if (!ultimo || !id) return;
   if (id==='t-un' || id==='t-ed') {
     await sb.from('gastos').delete().eq('id', ultimo.id);
     if (id==='t-ed') { const u=ultimo; mostrar({descricao:u.descricao,valor:u.valor,data:u.data,categoria:u.categoria,pagador:Number(u.rafael)&&Number(u.edilson)?'Dividido':Number(u.edilson)?'Edilson':'Rafael'}); }
