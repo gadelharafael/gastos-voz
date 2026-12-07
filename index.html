@@ -45,6 +45,8 @@ textarea{resize:none;font:inherit}
 .item b{color:var(--ver);white-space:nowrap}
 .tit{font-weight:700;margin-bottom:6px;color:var(--ouro)}
 a{color:var(--mut)}
+.i{width:20px;height:20px;flex:none}.i.big{width:50px;height:50px}.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.del .i{width:18px;height:18px}
 .hide{display:none}
 </style>
 </head>
@@ -56,16 +58,16 @@ a{color:var(--mut)}
 <section id="login" class="card hide">
   <input id="em" type="email" placeholder="E-mail" autocomplete="username">
   <input id="sn" type="password" placeholder="Senha" autocomplete="current-password">
-  <button id="entrar" style="width:100%;margin-top:6px">Entrar</button>
+  <button id="entrar" class="bt" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Entrar</button>
   <p id="lerro" class="c"></p>
 </section>
 
 <!-- APP -->
 <section id="app" class="hide">
   <div class="card">
-    <button id="mic" aria-label="Falar">🎤</button>
+    <button id="mic" aria-label="Falar"><svg class="i big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <p class="c" id="dica">Fale (botão) ou dite no teclado: “lance 10 sacos de cimento, 500 reais, na conta do Edilson”</p>
-    <textarea id="txt" rows="2" placeholder="Toque aqui e use o 🎤 do teclado do iPhone para ditar…"></textarea><button id="env" style="width:100%;margin-top:6px">Lançar</button>
+    <textarea id="txt" rows="2" placeholder="Toque aqui e use o microfone do teclado do iPhone para ditar…"></textarea><button id="env" class="bt" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Lançar</button>
   </div>
 
   <div class="card hide" id="conf">
@@ -73,11 +75,11 @@ a{color:var(--mut)}
     <input id="f-desc" placeholder="Descrição">
     <div class="row"><input id="f-val" type="number" step="0.01" placeholder="Valor R$"><input id="f-data" type="date"></div>
     <div class="row"><select id="f-pes"></select><select id="f-cat"></select></div>
-    <div class="row" style="margin-top:8px"><button id="salvar">Salvar</button><button id="canc" class="sec">Cancelar</button></div>
+    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
   </div>
 
   <div class="card">
-    <div class="row"><input id="mes" type="month"><button id="csv" class="sec" style="flex:0 0 90px">Exportar</button></div>
+    <div class="row"><input id="mes" type="month"><button id="csv" class="sec" style="flex:0 0 90px"class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exportar</button></div>
     <div class="tot" id="tot" style="margin-top:8px"></div>
     <div class="acerto" id="acerto"></div>
   </div>
@@ -173,13 +175,13 @@ $('salvar').onclick = async () => {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 $('mic').onclick = () => {
-  if (!SR) { $('txt').focus(); $('dica').textContent='Toque no 🎤 do teclado do iPhone para ditar.'; return; }
+  if (!SR) { $('txt').focus(); $('dica').textContent='Toque no microfone do teclado do iPhone para ditar.'; return; }
   if (rec) { rec.stop(); return; }
   rec = new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.continuous=false;
   let final='';
   rec.onstart = () => { $('mic').classList.add('on'); $('dica').textContent='Ouvindo…'; };
   rec.onresult = e => { final = Array.from(e.results).map(r=>r[0].transcript).join(' '); $('dica').textContent='“'+final+'”'; };
-  rec.onerror = e => { $('dica').textContent='Voz indisponível aqui ('+e.error+'). Toque no campo e use o 🎤 do teclado.'; $('txt').focus(); };
+  rec.onerror = e => { $('dica').textContent='Voz indisponível aqui ('+e.error+'). Toque no campo e use o microfone do teclado.'; $('txt').focus(); };
   rec.onend = () => { $('mic').classList.remove('on'); rec=null; if (final) processar(final); };
   rec.start();
 };
@@ -200,7 +202,7 @@ async function carregar(){
     : `${dif>0?p2:p1} deve ${brl(Math.abs(dif))} para ${dif>0?p1:p2}`;
   $('lista').innerHTML = rows.length ? rows.map(r=>`
     <div class="item"><div class="d">${esc(r.descricao)}<br><small>${r.data.split('-').reverse().join('/')} · ${esc(r.pessoa)} · ${esc(r.categoria)}</small></div>
-    <b>${brl(r.valor)}</b><button class="del" data-id="${r.id}" aria-label="Apagar">✕</button></div>`).join('')
+    <b>${brl(r.valor)}</b><button class="del" data-id="${r.id}" aria-label="Apagar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('')
     : '<p class="c">Nenhum lançamento neste mês.</p>';
 }
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
