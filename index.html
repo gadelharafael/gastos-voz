@@ -75,6 +75,34 @@ input[type=search]{margin:0}
 .topo{justify-content:center;margin:6px 0 4px}.logo{width:84px;height:84px}
 .conta{justify-content:center;margin:0 0 14px}
 .toast.hide{display:none}
+
+label{display:block;font-size:13px;color:var(--mut);margin:10px 2px 0}
+.erro{color:var(--verm);min-height:18px;margin:6px 0}
+.modal{position:fixed;inset:0;z-index:20;background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal.hide{display:none}
+.modal .box{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#121c17;border:1px solid var(--bd);border-radius:24px 24px 0 0;padding:20px 18px 24px;box-shadow:0 -20px 60px #000b;animation:sobe .22s ease-out}
+.modal .tit{font-size:18px;margin-bottom:4px}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+.layout{display:block}
+.graficos{display:block}
+@media (min-width:900px){
+  main{max-width:1180px;padding:24px 32px 60px}
+  .topo{margin-bottom:8px}
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+  .col-a{position:sticky;top:16px}
+  .col-a .card{margin-bottom:0}
+  .kpis{grid-template-columns:2fr 1fr 1fr}.kbig{grid-column:auto}
+  .graficos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .graficos .g-mes{grid-column:1/3}
+  .graficos .card{margin-bottom:0}
+  .acerto{margin-bottom:14px}.sel{max-width:560px;margin:0 auto 14px}
+  #login,#senha{max-width:420px;margin-left:auto;margin-right:auto}
+  .modal{align-items:center;padding:20px}.modal .box{border-radius:24px;animation:pop .18s ease-out}
+  @keyframes pop{from{transform:scale(.95);opacity:0}}
+  .toast{left:auto;right:24px;margin:0;width:420px}
+  button:hover{filter:brightness(1.08)}
+  .item:hover{background:#ffffff08}
+}
 </style>
 </head>
 <body>
@@ -99,20 +127,16 @@ input[type=search]{margin:0}
 </section>
 <section id="app" class="hide">
   <div class="row sel"><select id="proj" aria-label="Empreendimento"></select><button id="novo" class="sec bt" style="flex:0 0 auto" aria-label="Novo projeto"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Novo</button><button id="orc" class="sec bt" style="flex:0 0 auto" aria-label="Editar orçamento"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
-    <div class="card">
+  
+  <div class="layout"><aside class="col-a">
+  <div class="card">
     <button id="mic" aria-label="Falar"><svg class="i big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <p class="c" id="dica">Toque e fale: “cimento, 500 reais, Edilson”</p>
     <textarea id="txt" rows="2" placeholder="Toque aqui e use o microfone do teclado do iPhone para ditar…"></textarea>
     <button id="env" class="bt hide" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Lançar</button>
   </div>
-  <div class="card hide" id="conf">
-    <div class="tit">Confirmar lançamento</div>
-    <input id="f-desc" placeholder="Descrição">
-    <div class="row"><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"><input id="f-data" type="date"></div>
-    <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
-    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
-  </div>
-
+  </aside>
+  <div class="col-b">
   <div class="chips" id="per"></div>
 
   <div class="kpis">
@@ -123,9 +147,9 @@ input[type=search]{margin:0}
   </div>
   <div class="acerto" id="acerto"></div>
 
-  <div class="card"><div class="tit">Gasto por mês</div><div id="g-mes"></div></div>
+  <div class="graficos"><div class="card g-mes"><div class="tit">Gasto por mês</div><div id="g-mes"></div></div>
   <div class="card"><div class="tit">Para onde foi o dinheiro</div><div id="g-cat"></div></div>
-  <div class="card"><div class="tit">Maiores gastos</div><div id="g-top"></div></div>
+  <div class="card"><div class="tit">Maiores gastos</div><div id="g-top"></div></div></div>
 
 
 
@@ -134,7 +158,24 @@ input[type=search]{margin:0}
     <div id="lista"></div>
     <button id="mais" class="sec hide" style="width:100%;margin-top:8px">Ver mais</button>
   </div>
-</section>
+  </div></div>
+  <div class="modal hide" id="conf"><div class="box">
+    <div class="tit">Confirmar lançamento</div>
+    <input id="f-desc" placeholder="Descrição">
+    <div class="row"><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"><input id="f-data" type="date"></div>
+    <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
+    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
+  </div></div>
+  </section>
+<div class="modal hide" id="pm"><div class="box">
+  <div class="tit" id="pm-t">Novo projeto</div>
+  <label for="pm-nome">Nome do projeto</label>
+  <input id="pm-nome" placeholder="Ex.: Pousada Cerrado" autocomplete="off">
+  <label for="pm-orc">Valor da obra (orçamento previsto)</label>
+  <input id="pm-orc" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
+  <p id="pm-erro" class="c erro"></p>
+  <div class="row"><button id="pm-ok" class="bt">Salvar</button><button id="pm-x" class="sec bt">Cancelar</button></div>
+</div></div>
 </main>
 
 <script>
@@ -213,20 +254,31 @@ $('proj').onchange = carregar;
 
 /* ---------- projetos ---------- */
 const parseNum = t => { const n=parseFloat(String(t).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; };
-$('novo').onclick = async () => {
-  const nome = (prompt('Nome do novo projeto/empreendimento:')||'').trim(); if (!nome) return;
-  if (projetos.some(p=>norm(p.nome)===norm(nome))) return alert('Já existe um projeto com esse nome.');
-  const orcamento = parseNum(prompt('Orçamento previsto em R$ (deixe vazio se não tiver):','')||'0');
-  const { error } = await sb.from('projetos').insert({ nome, orcamento });
-  if (error) return alert('Erro: '+error.message);
-  sg('proj', nome); carregarProjetos();
-};
-$('orc').onclick = async () => {
-  const p = projetos.find(x=>x.nome===$('proj').value); if (!p) return;
-  const t = prompt('Orçamento previsto de "'+p.nome+'" (R$):', String(p.orcamento).replace('.',',')); if (t===null) return;
-  const { error } = await sb.from('projetos').update({ orcamento: parseNum(t) }).eq('nome', p.nome);
-  if (error) return alert('Erro: '+error.message);
-  carregarProjetos();
+let pmModo = 'novo';
+const fmtMoeda = n => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+$('pm-orc').oninput = e => { const d=e.target.value.replace(/\D/g,''); e.target.value = d ? fmtMoeda(parseInt(d,10)/100) : ''; };
+function abrirPm(modo){
+  pmModo = modo; const p = projetos.find(x=>x.nome===$('proj').value);
+  $('pm-t').textContent = modo==='novo' ? 'Novo projeto' : 'Editar projeto';
+  $('pm-nome').value = modo==='novo' ? '' : (p?.nome||'');
+  $('pm-orc').value = modo==='novo' || !Number(p?.orcamento) ? '' : fmtMoeda(p.orcamento);
+  $('pm-erro').textContent=''; $('pm').classList.remove('hide'); setTimeout(()=>$('pm-nome').focus(),50);
+}
+const fecharPm = () => $('pm').classList.add('hide');
+$('novo').onclick = () => abrirPm('novo');
+$('orc').onclick = () => abrirPm('editar');
+$('pm-x').onclick = fecharPm;
+document.addEventListener('keydown', e => { if (e.key==='Escape') { fecharPm(); $('conf').classList.add('hide'); } });
+['pm','conf'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id===id) $(id).classList.add('hide'); }));
+$('pm-ok').onclick = async () => {
+  const nome = $('pm-nome').value.trim(), orcamento = parseNum($('pm-orc').value);
+  if (!nome) { $('pm-erro').textContent='Informe o nome do projeto.'; return; }
+  const antigo = pmModo==='editar' ? $('proj').value : null;
+  if (projetos.some(p=>norm(p.nome)===norm(nome) && p.nome!==antigo)) { $('pm-erro').textContent='Já existe um projeto com esse nome.'; return; }
+  const q = pmModo==='novo' ? sb.from('projetos').insert({ nome, orcamento }) : sb.from('projetos').update({ nome, orcamento }).eq('nome', antigo);
+  const { error } = await q;
+  if (error) { $('pm-erro').textContent='Erro: '+error.message; return; }
+  sg('proj', nome); fecharPm(); carregarProjetos();
 };
 
 /* ---------- períodos ---------- */
