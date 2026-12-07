@@ -612,14 +612,29 @@ function desenharCompras(){
 }
 const NOTEI='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const XI='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+// "crie uma lista do churrasco: carne, carvão e cerveja" -> cria a lista e ja preenche
+function comandoLista(t){
+  const m = t.trim().match(/^(?:por favor[, ]*)?(?:cri[ae]r?|nov[ao]|fa[çc]a|faz(?:er)?|mont[ae]r?|ger[ae]r?)\s+(?:uma?\s+)?(?:nov[ao]\s+)?lista\s*(?:de\s+|do\s+|da\s+|dos\s+|das\s+|para\s+(?:o\s+|a\s+)?|chamada\s+)?(.*)$/i);
+  if (!m) return null;
+  const resto = m[1].trim();
+  const p = resto.match(/^(.+?)\s*(?::|,|;|\s+com\s+(?:os\s+|as\s+)?(?:itens?\s+)?|\s+contendo\s+|\s+incluindo\s+|\s+tendo\s+|\s+para comprar\s+)\s*(.*)$/i);
+  const nome = cap((p ? p[1] : resto).replace(/[.\s]+$/,'').trim());
+  return nome ? { nome, itens: p ? p[2] : '' } : null;
+}
 async function adicionarItens(t){
+  const cmd = comandoLista(t);
+  if (cmd) {
+    if (!nomesListas().some(x=>norm(x)===norm(cmd.nome))) sg('listasExtra', JSON.stringify([...getExtra(), cmd.nome]));
+    listaAtual = nomesListas().find(x=>norm(x)===norm(cmd.nome)) || cmd.nome; sg('lista', listaAtual); filtroC='pend';
+    t = cmd.itens; if (!t.trim()) { desenharCompras(); $('c-txt').value=''; $('c-env').classList.add('hide'); toast(`<div class="t"><b>Lista “${esc(listaAtual)}” criada</b><br>Agora fale os itens.</div>`, 4000); return; }
+  }
   const lista = itensDeTexto(t); $('c-txt').value=''; $('c-env').classList.add('hide');
   if (!lista.length) { $('c-dica').textContent='Não entendi. Tente de novo.'; return; }
   const { data, error } = await sb.from('compras').insert(lista.map(item=>({ item, lista:listaAtual }))).select();
   if (error) { $('c-dica').textContent='Erro: '+error.message; return; }
   ultimosC = data.map(x=>x.id); itens = itens.concat(data); filtroC = filtroC==='ok' ? 'pend' : filtroC; desenharCompras();
   $('c-dica').textContent='';
-  toast(`<div class="t"><b>${data.length} ${data.length>1?'itens adicionados':'item adicionado'}</b><br>${esc(data.map(x=>x.item).join(', ')).slice(0,90)}</div><button class="sec" id="c-un">Desfazer</button>`, 7000);
+  toast(`<div class="t"><b>${cmd?'Lista “'+esc(listaAtual)+'” criada · ':''}${data.length} ${data.length>1?'itens':'item'}</b><br>${esc(data.map(x=>x.item).join(', ')).slice(0,90)}</div><button class="sec" id="c-un">Desfazer</button>`, 7000);
 }
 ligarVoz('c-mic','c-dica','c-txt', adicionarItens, '');
 let tCom=null;
