@@ -17,3 +17,7 @@ create policy "ler" on lancamentos for select to authenticated using (true);
 create policy "inserir" on lancamentos for insert to authenticated with check (true);
 create policy "alterar" on lancamentos for update to authenticated using (true);
 create policy "apagar" on lancamentos for delete to authenticated using (true);
+
+-- Permissoes de tabela (necessarias nos projetos novos)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.lancamentos to authenticated;
