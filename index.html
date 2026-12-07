@@ -68,14 +68,32 @@ button.del .i{width:18px;height:18px}
 .catl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.catl b{width:38px;text-align:right}.catl em{font-style:normal;color:var(--mut);width:98px;text-align:right;font-size:13px}
 .rk{width:24px;height:24px;border-radius:50%;background:var(--ouro);color:#2b1f00;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
 input[type=search]{margin:0}
+.toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:496px;margin:0 auto;z-index:9;background:#0b130fee;border:1px solid var(--ver);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 40px #000a;backdrop-filter:blur(12px)}
+.toast .t{flex:1;min-width:0;font-size:14px}.toast .t b{color:var(--ver)}.toast button{padding:9px 12px;font-size:14px}
+#mic{margin:2px auto 6px}
 </style>
 </head>
 <body>
 <main>
+<div id="toast" class="toast hide"></div>
 <div class="topo"><div class="marca"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dc8f"/><stop offset="1" stop-color="#c8962c"/></linearGradient><linearGradient id="lv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#0b130f" stroke="url(#lg)" stroke-width="3"/><g fill="url(#lv)" opacity=".9"><ellipse cx="32" cy="14" rx="4.5" ry="8"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(60 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(120 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(180 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(240 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(300 32 32)"/></g><circle cx="32" cy="32" r="11" fill="url(#lg)"/><rect x="29" y="25" width="6" height="11" rx="3" fill="#0b130f"/><path d="M26.5 32a5.5 5.5 0 0 0 11 0M32 37.5V40" stroke="#0b130f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><div><h1>Gastos <span>por Voz</span></h1><small>Controle a dois, só falando</small></div></div></div>
 
 <section id="app">
   <div class="row sel"><select id="proj" aria-label="Empreendimento"></select><button id="novo" class="sec bt" style="flex:0 0 auto" aria-label="Novo projeto"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Novo</button><button id="orc" class="sec bt" style="flex:0 0 auto" aria-label="Editar orçamento"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+    <div class="card">
+    <button id="mic" aria-label="Falar"><svg class="i big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <p class="c" id="dica">Toque e fale: “cimento, 500 reais, Edilson”</p>
+    <textarea id="txt" rows="2" placeholder="Toque aqui e use o microfone do teclado do iPhone para ditar…"></textarea>
+    <button id="env" class="bt hide" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Lançar</button>
+  </div>
+  <div class="card hide" id="conf">
+    <div class="tit">Confirmar lançamento</div>
+    <input id="f-desc" placeholder="Descrição">
+    <div class="row"><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"><input id="f-data" type="date"></div>
+    <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
+    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
+  </div>
+
   <div class="chips" id="per"></div>
 
   <div class="kpis">
@@ -90,20 +108,7 @@ input[type=search]{margin:0}
   <div class="card"><div class="tit">Para onde foi o dinheiro</div><div id="g-cat"></div></div>
   <div class="card"><div class="tit">Maiores gastos</div><div id="g-top"></div></div>
 
-  <div class="card">
-    <button id="mic" aria-label="Falar"><svg class="i big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <p class="c" id="dica">Fale (botão) ou dite no teclado:<br>“lance 10 sacos de cimento, 500 reais, na conta do Edilson”</p>
-    <textarea id="txt" rows="2" placeholder="Toque aqui e use o microfone do teclado do iPhone para ditar…"></textarea>
-    <button id="env" class="bt" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Lançar</button>
-  </div>
 
-  <div class="card hide" id="conf">
-    <div class="tit">Confirmar lançamento</div>
-    <input id="f-desc" placeholder="Descrição">
-    <div class="row"><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"><input id="f-data" type="date"></div>
-    <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
-    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
-  </div>
 
   <div class="card">
     <div class="row"><input id="busca" type="search" placeholder="Buscar lançamento…"><button id="csv" class="sec bt" style="flex:0 0 130px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exportar</button></div>
@@ -290,23 +295,49 @@ function mostrar(o){
   $('f-cat').value = CATEGORIAS.find(c=>norm(c)===norm(o.categoria)) || 'Outros';
   $('conf').classList.remove('hide'); $('conf').scrollIntoView({behavior:'smooth'});
 }
+let ultimo = null, tToast = null, pagPadrao = sg('pag') || 'Rafael';
+function dividir(valor, pag){ return { rafael: pag==='Rafael'?valor : pag==='Dividido'?valor/2 : 0, edilson: pag==='Edilson'?valor : pag==='Dividido'?valor/2 : 0 }; }
+function toast(html, ms){
+  const t=$('toast'); t.innerHTML=html; t.classList.remove('hide'); clearTimeout(tToast);
+  if (ms) tToast=setTimeout(()=>t.classList.add('hide'), ms);
+}
 async function processar(t){
   if (!t.trim()) return;
   $('dica').textContent = 'Interpretando…';
-  mostrar(await interpretar(t));
-  $('dica').textContent = 'Confira e toque em Salvar.'; $('txt').value='';
+  const o = await interpretar(t); $('txt').value='';
+  const pag = ['Rafael','Edilson','Dividido'].includes(o.pagador||o.pessoa) ? (o.pagador||o.pessoa) : null;
+  if (!o.valor || !o.descricao) { mostrar(o); $('dica').textContent='Faltou o valor. Complete e salve.'; return; }
+  // salva direto: 1 toque + fala. Sem pagador citado, usa o ultimo usado.
+  const final = pag || pagPadrao; if (pag) { pagPadrao = pag; sg('pag', pag); }
+  const reg = { projeto:$('proj').value, descricao:o.descricao, valor:Number(o.valor), data:o.data||hoje(),
+    categoria: CATEGORIAS.find(c=>norm(c)===norm(o.categoria)) || 'Outros', ...dividir(Number(o.valor), final) };
+  const { data, error } = await sb.from('gastos').insert(reg).select().single();
+  if (error) { $('dica').textContent='Erro ao salvar: '+error.message; return; }
+  ultimo = data; $('dica').textContent='Toque e fale: “cimento, 500 reais, Edilson”';
+  toast(`<div class="t"><b>Lançado!</b> ${esc(reg.descricao)}<br>${brl(reg.valor)} · ${final==='Dividido'?'Dividido':final+' pagou'}</div><button class="sec" id="t-ed">Editar</button><button class="sec" id="t-un">Desfazer</button>`, 9000);
+  carregar();
 }
+$('toast').onclick = async e => {
+  const id = e.target.id; if (!ultimo || !id) return;
+  if (id==='t-un' || id==='t-ed') {
+    await sb.from('gastos').delete().eq('id', ultimo.id);
+    if (id==='t-ed') { const u=ultimo; mostrar({descricao:u.descricao,valor:u.valor,data:u.data,categoria:u.categoria,pagador:Number(u.rafael)&&Number(u.edilson)?'Dividido':Number(u.edilson)?'Edilson':'Rafael'}); }
+    $('toast').classList.add('hide'); ultimo=null; carregar();
+  }
+};
 $('env').onclick = () => processar($('txt').value);
+// ditado do teclado: processa sozinho apos 2,5 s de pausa
+let tDit=null;
+$('txt').oninput = () => { clearTimeout(tDit); $('env').classList.toggle('hide', !$('txt').value.trim()); if (/\d/.test($('txt').value)) tDit=setTimeout(()=>processar($('txt').value), 2500); };
 $('canc').onclick = () => $('conf').classList.add('hide');
 $('salvar').onclick = async () => {
   const valor = parseFloat($('f-val').value), pag = $('f-pag').value;
   if (!valor || !$('f-desc').value.trim()) return alert('Informe descrição e valor.');
   const { error } = await sb.from('gastos').insert({
     projeto:$('proj').value, descricao:$('f-desc').value.trim(), valor, data:$('f-data').value,
-    rafael: pag==='Rafael'?valor : pag==='Dividido'?valor/2 : 0,
-    edilson: pag==='Edilson'?valor : pag==='Dividido'?valor/2 : 0,
-    categoria:$('f-cat').value });
+    ...dividir(valor, pag), categoria:$('f-cat').value });
   if (error) return alert('Erro ao salvar: '+error.message);
+  pagPadrao = pag; sg('pag', pag);
   $('conf').classList.add('hide'); $('dica').textContent = 'Lançado!'; carregar();
 };
 
