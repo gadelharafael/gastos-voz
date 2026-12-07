@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e1512">
+<title>Gastos por Voz</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0e1512;--bg2:#131d18;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.10);--tx:#eef5f0;--mut:#8fa399;--ver:#34d399;--ver2:#10b981;--ouro:#e8c46a;--verm:#f87171}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(900px 500px at 85% -10%,#1d4d3a66,transparent),radial-gradient(700px 500px at -10% 110%,#e8c46a14,transparent),var(--bg)}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.topo{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 16px}
+h1{font-size:22px;margin:0;letter-spacing:.2px;font-weight:700}
+h1 span{color:var(--ouro)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #0006}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;background:#0b110e99;color:var(--tx);font:inherit;margin:5px 0;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--ver);box-shadow:0 0 0 3px #34d39922}
+select option{background:#131d18}
+button{font:inherit;border:0;border-radius:14px;padding:13px 16px;font-weight:600;color:#06231a;cursor:pointer;
+ background:linear-gradient(135deg,#6ee7b7,#10b981);box-shadow:0 6px 16px #10b98133,inset 0 1px 0 #ffffff55;transition:transform .12s}
+button:active{transform:scale(.97)}
+button.sec{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+button.del{background:none;border:0;box-shadow:none;color:var(--verm);padding:6px 10px;font-size:16px}
+#mic{display:block;margin:8px auto 10px;width:118px;height:118px;border-radius:50%;font-size:46px;padding:0;position:relative;
+ background:radial-gradient(circle at 30% 25%,#a7f3d0,#10b981 55%,#047857);box-shadow:0 0 0 8px #10b98122,0 0 0 18px #10b98111,0 14px 34px #10b98155}
+#mic.on{background:radial-gradient(circle at 30% 25%,#fecaca,#ef4444 55%,#b91c1c);animation:p 1.1s infinite;box-shadow:0 0 0 8px #ef444433,0 0 0 18px #ef444418,0 14px 34px #ef444466}
+@keyframes p{50%{transform:scale(1.06)}}
+.c{text-align:center;color:var(--mut);font-size:14px;margin:4px 0 12px}
+textarea{resize:none;font:inherit}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.tot{display:flex;gap:10px}
+.tot div{flex:1;background:#ffffff0a;border:1px solid var(--bd);border-radius:16px;padding:12px;text-align:center;color:var(--mut);font-size:13px}
+.tot b{display:block;font-size:21px;color:var(--tx);margin-top:2px}
+.acerto{margin-top:12px;padding:14px;border-radius:16px;text-align:center;font-weight:700;color:#2b1f00;
+ background:linear-gradient(135deg,#f5dc8f,#d9a93a);box-shadow:0 8px 20px #d9a93a33}
+.item{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.item .d{flex:1;min-width:0}.item small{color:var(--mut)}
+.item b{color:var(--ver);white-space:nowrap}
+.tit{font-weight:700;margin-bottom:6px;color:var(--ouro)}
+a{color:var(--mut)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><h1>Gastos <span>por Voz</span></h1><a href="#" id="sair">Sair</a></div>
+
+<!-- LOGIN -->
+<section id="login" class="card hide">
+  <input id="em" type="email" placeholder="E-mail" autocomplete="username">
+  <input id="sn" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="entrar" style="width:100%;margin-top:6px">Entrar</button>
+  <p id="lerro" class="c"></p>
+</section>
+
+<!-- APP -->
+<section id="app" class="hide">
+  <div class="card">
+    <button id="mic" aria-label="Falar">🎤</button>
+    <p class="c" id="dica">Fale (botão) ou dite no teclado: “lance 10 sacos de cimento, 500 reais, na conta do Edilson”</p>
+    <textarea id="txt" rows="2" placeholder="Toque aqui e use o 🎤 do teclado do iPhone para ditar…"></textarea><button id="env" style="width:100%;margin-top:6px">Lançar</button>
+  </div>
+
+  <div class="card hide" id="conf">
+    <div class="tit">Confirmar lançamento</div>
+    <input id="f-desc" placeholder="Descrição">
+    <div class="row"><input id="f-val" type="number" step="0.01" placeholder="Valor R$"><input id="f-data" type="date"></div>
+    <div class="row"><select id="f-pes"></select><select id="f-cat"></select></div>
+    <div class="row" style="margin-top:8px"><button id="salvar">Salvar</button><button id="canc" class="sec">Cancelar</button></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><input id="mes" type="month"><button id="csv" class="sec" style="flex:0 0 90px">Exportar</button></div>
+    <div class="tot" id="tot" style="margin-top:8px"></div>
+    <div class="acerto" id="acerto"></div>
+  </div>
+  <div class="card" id="lista"></div>
+  
+</section>
+</main>
+
+<script>
+/* ====== CONFIGURE AQUI ====== */
+const SUPABASE_URL = 'COLE_A_URL_DO_PROJETO';        // ex.: https://abcd.supabase.co
+const SUPABASE_KEY = 'COLE_A_PUBLISHABLE_KEY';       // chave publica (publishable/anon)
+const PESSOAS = ['Rafael', 'Edilson'];
+const CATEGORIAS = ['Alimentação','Construção','Transporte','Saúde','Casa','Lazer','Outros'];
+/* ============================ */
+
+const $ = id => document.getElementById(id);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const brl = n => Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD local
+let rows = [];
+
+/* ---------- login ---------- */
+async function iniciar(){
+  const { data:{ session } } = await sb.auth.getSession();
+  $('login').classList.toggle('hide', !!session);
+  $('app').classList.toggle('hide', !session);
+  if (session) { $('mes').value = hoje().slice(0,7); carregar(); }
+}
+$('entrar').onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email:$('em').value.trim(), password:$('sn').value });
+  $('lerro').textContent = error ? 'E-mail ou senha incorretos.' : '';
+  if (!error) iniciar();
+};
+$('sair').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); iniciar(); };
+
+/* ---------- interpretação ---------- */
+const NUM = {um:1,uma:1,dois:2,duas:2,tres:3,'três':3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+function interpretarLocal(t){
+  const s = t.toLowerCase();
+  // valor: "r$ 20", "20 reais", "valor de 500", "20,50"
+  let m = s.match(/r\$\s*([\d.]+(?:,\d{1,2})?)/) || s.match(/([\d.]+(?:,\d{1,2})?)\s*(?:reais|real|conto|pila)/) || s.match(/valor\s+(?:de\s+)?([\d.]+(?:,\d{1,2})?)/);
+  let valor = m ? parseFloat(m[1].replace(/\./g,'').replace(',','.')) : null;
+  const pessoa = PESSOAS.find(p => s.includes(p.toLowerCase())) || null;
+  let desc = t.replace(/^\s*(lan[çc]e|lan[çc]ar|anota|registra)\s+(o\s+|a\s+)?(gasto\s+)?(na|no|de|com)?\s*/i,'')
+              .replace(/\b(no\s+)?valor\s+de\s+r?\$?\s*[\d.,]+\s*(reais)?/ig,'')
+              .replace(/r\$\s*[\d.,]+/ig,'').replace(/[\d.,]+\s*reais/ig,'')
+              .replace(/\b(como\s+)?(despesa|conta|gasto)\s+(do|da|de)\s+\w+/ig,'')
+              .replace(/\bna\s+conta\s+d[oa]\s+\w+/ig,'')
+              .replace(/\s{2,}/g,' ').replace(/(\s+(na|no|de|do|da|em|com|e))*[,\s]*$/i,'').trim();
+  return { descricao: desc || t, valor, pessoa, categoria:'Outros', data:hoje() };
+}
+async function interpretar(t){
+  try {
+    const { data, error } = await sb.functions.invoke('interpretar', { body:{ texto:t, pessoas:PESSOAS, hoje:hoje() } });
+    if (!error && data && data.valor) return data;
+  } catch(e){}
+  return interpretarLocal(t);   // sem IA ou sem rede: regras simples
+}
+
+/* ---------- confirmação ---------- */
+$('f-pes').innerHTML = PESSOAS.map(p=>`<option>${p}</option>`).join('');
+$('f-cat').innerHTML = CATEGORIAS.map(c=>`<option>${c}</option>`).join('');
+function mostrar(o){
+  $('f-desc').value = o.descricao||''; $('f-val').value = o.valor||'';
+  $('f-data').value = o.data||hoje();
+  if (o.pessoa) $('f-pes').value = o.pessoa;
+  const cat = CATEGORIAS.find(c=>c.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'') === String(o.categoria||'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,''));
+  $('f-cat').value = cat || 'Outros';
+  $('conf').classList.remove('hide'); $('conf').scrollIntoView({behavior:'smooth'});
+}
+async function processar(t){
+  if (!t.trim()) return;
+  $('dica').textContent = 'Interpretando…';
+  mostrar(await interpretar(t));
+  $('dica').textContent = 'Confira e toque em Salvar.'; $('txt').value='';
+}
+$('env').onclick = () => processar($('txt').value);
+
+$('canc').onclick = () => $('conf').classList.add('hide');
+$('salvar').onclick = async () => {
+  const valor = parseFloat($('f-val').value);
+  if (!valor || !$('f-desc').value.trim()) return alert('Informe descrição e valor.');
+  const { error } = await sb.from('lancamentos').insert({
+    descricao:$('f-desc').value.trim(), valor, data:$('f-data').value,
+    pessoa:$('f-pes').value, categoria:$('f-cat').value });
+  if (error) return alert('Erro ao salvar: '+error.message);
+  $('conf').classList.add('hide'); $('dica').textContent = '✅ Lançado!';
+  carregar();
+};
+
+/* ---------- voz ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$('mic').onclick = () => {
+  if (!SR) { $('txt').focus(); $('dica').textContent='Toque no 🎤 do teclado do iPhone para ditar.'; return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.continuous=false;
+  let final='';
+  rec.onstart = () => { $('mic').classList.add('on'); $('dica').textContent='Ouvindo…'; };
+  rec.onresult = e => { final = Array.from(e.results).map(r=>r[0].transcript).join(' '); $('dica').textContent='“'+final+'”'; };
+  rec.onerror = e => { $('dica').textContent='Voz indisponível aqui ('+e.error+'). Toque no campo e use o 🎤 do teclado.'; $('txt').focus(); };
+  rec.onend = () => { $('mic').classList.remove('on'); rec=null; if (final) processar(final); };
+  rec.start();
+};
+
+/* ---------- lista / resumo ---------- */
+async function carregar(){
+  const mes = $('mes').value || hoje().slice(0,7);
+  const ini = mes+'-01', [a,m] = mes.split('-').map(Number);
+  const fim = new Date(a, m, 1).toLocaleDateString('sv-SE');
+  const { data, error } = await sb.from('lancamentos').select('*').gte('data',ini).lt('data',fim).order('data',{ascending:false}).order('id',{ascending:false});
+  if (error) { $('lista').textContent = 'Erro: '+error.message; return; }
+  rows = data;
+  const soma = {}; PESSOAS.forEach(p=>soma[p]=0);
+  rows.forEach(r => soma[r.pessoa] = (soma[r.pessoa]||0) + Number(r.valor));
+  $('tot').innerHTML = PESSOAS.map(p=>`<div>${p}<b>${brl(soma[p])}</b></div>`).join('');
+  const [p1,p2] = PESSOAS, dif = (soma[p1]-soma[p2])/2;
+  $('acerto').textContent = Math.abs(dif) < 0.005 ? 'Tudo certo: ninguém deve nada'
+    : `${dif>0?p2:p1} deve ${brl(Math.abs(dif))} para ${dif>0?p1:p2}`;
+  $('lista').innerHTML = rows.length ? rows.map(r=>`
+    <div class="item"><div class="d">${esc(r.descricao)}<br><small>${r.data.split('-').reverse().join('/')} · ${esc(r.pessoa)} · ${esc(r.categoria)}</small></div>
+    <b>${brl(r.valor)}</b><button class="del" data-id="${r.id}" aria-label="Apagar">✕</button></div>`).join('')
+    : '<p class="c">Nenhum lançamento neste mês.</p>';
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('mes').onchange = carregar;
+$('lista').onclick = async e => {
+  const id = e.target.dataset.id; if (!id || !confirm('Apagar este lançamento?')) return;
+  await sb.from('lancamentos').delete().eq('id', id); carregar();
+};
+$('csv').onclick = () => {
+  const l = ['Data;Descrição;Valor;Quem pagou;Categoria', ...rows.map(r=>[r.data,'"'+r.descricao.replace(/"/g,'""')+'"',String(r.valor).replace('.',','),r.pessoa,r.categoria].join(';'))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿'+l.join('\n')],{type:'text/csv'}));
+  a.download = 'gastos-'+$('mes').value+'.csv'; a.click();
+};
+
+iniciar();
+</script>
+</body>
+</html>
