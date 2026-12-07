@@ -691,7 +691,7 @@ async function interpretarLista(t){
 }
 async function inserirItens(lista, comp, criou){
   const { data, error } = await sb.from('compras').insert(lista.map(item=>({ item, lista:deChave(listaAtual).nome, compartilhada:comp }))).select();
-  if (error) { $('c-dica').textContent='Erro: '+error.message; return; }
+  if (error) { $('c-dica').textContent=erroDb(error); return; }
   ultimosC = data.map(x=>x.id); itens = itens.concat(data); filtroC = filtroC==='ok' ? 'pend' : filtroC; desenharCompras();
   toast(`<div class="t"><b>${criou?'Lista “'+esc(deChave(listaAtual).nome)+'” criada · ':''}${data.length} ${data.length>1?'itens':'item'}</b><br>${esc(data.map(x=>x.item).join(', ')).slice(0,90)}</div><button class="sec" id="c-un">Desfazer</button>`, 7000);
 }
@@ -772,6 +772,7 @@ $('c-limpar').onclick = async () => {
   itens = itens.filter(i=>!ids.includes(i.id)); desenharCompras(); await sb.from('compras').delete().in('id', ids);
 };
 
+const erroDb = e => /compartilhada/i.test(e.message||'') ? 'O banco precisa ser atualizado: rode o arquivo supabase/compras.sql no Supabase e recarregue.' : 'Erro: '+e.message;
 /* ---------- editar / excluir lista ---------- */
 let elComp = false;
 function setTipoEl(c){ elComp=c; document.querySelectorAll('#el-tipo button').forEach(b=>b.classList.toggle('on', (b.dataset.c==='1')===c)); }
@@ -793,7 +794,7 @@ $('el-ok').onclick = async () => {
   if (antigo.comp && !elComp && meus.some(i=>i.usuario!==meuId)) { $('el-erro').textContent='Tem itens de outra pessoa nesta lista. Ela não pode virar particular.'; return; }
   if (meus.length) {
     const { error } = await sb.from('compras').update({ lista:nome, compartilhada:elComp }).eq('lista', antigo.nome).eq('compartilhada', antigo.comp);
-    if (error) { $('el-erro').textContent='Erro: '+error.message; return; }
+    if (error) { $('el-erro').textContent=erroDb(error); return; }
     meus.forEach(i=>{ i.lista=nome; i.compartilhada=elComp; });
   }
   trocarExtra(listaAtual, novaK); listaAtual = novaK; sg('lista', novaK);
@@ -802,7 +803,7 @@ $('el-ok').onclick = async () => {
 $('el-del').onclick = async () => {
   const L = deChave(listaAtual), n = itensDaLista().length;
   if (!confirm(`Excluir a lista “${L.nome}”${n?' e seus '+n+' item(ns)':''}? Isso não pode ser desfeito.`)) return;
-  if (n) { const { error } = await sb.from('compras').delete().eq('lista', L.nome).eq('compartilhada', L.comp); if (error) { $('el-erro').textContent='Erro: '+error.message; return; } }
+  if (n) { const { error } = await sb.from('compras').delete().eq('lista', L.nome).eq('compartilhada', L.comp); if (error) { $('el-erro').textContent=erroDb(error); return; } }
   itens = itens.filter(i=>chave(i.lista,i.compartilhada)!==listaAtual); trocarExtra(listaAtual, null);
   listaAtual = 'p|Compras'; sg('lista', listaAtual); $('el').classList.add('hide'); desenharCompras(); toast('<div class="t"><b>Lista excluída</b></div>', 2500);
 };
