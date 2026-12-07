@@ -175,6 +175,8 @@ select.ddl{display:none}
 .tag.comp{background:#34d39922;color:var(--ver)}
 .chip .i{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
 .cabl .tit{flex-wrap:wrap}
+.perigo{background:#f8717122;color:var(--verm);border:1px solid #f8717155;box-shadow:none}
+.cabl{gap:8px}
 </style>
 </head>
 <body>
@@ -250,7 +252,7 @@ select.ddl{display:none}
     <button id="c-env" class="bt hide" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
   </div></aside>
   <div class="col-b"><div class="card">
-    <div class="row cabl"><div class="tit" id="c-tit"></div><b id="c-cont"></b></div>
+    <div class="row cabl"><div class="tit" id="c-tit"></div><b id="c-cont"></b><button id="c-edit" class="sec bt" aria-label="Editar ou excluir lista" title="Editar ou excluir lista" style="flex:none;padding:8px 10px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
     <div class="barra"><i id="c-bar"></i></div>
     <div class="row" style="margin-bottom:10px"><button id="cx-xls" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Excel</button><button id="cx-pdf" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 13h4M10 17h4"/></svg>PDF</button></div>
     <div class="chips" id="c-filtro"><button class="chip on" data-f="pend">Pendentes</button><button class="chip" data-f="todos">Todos</button><button class="chip" data-f="ok">Concluídos</button></div>
@@ -268,6 +270,16 @@ select.ddl{display:none}
   <div class="row"><button id="pm-ok" class="bt">Salvar</button><button id="pm-x" class="sec bt">Cancelar</button></div>
 </div></div>
 <div class="modal hide" id="ddm"><div class="box"><div class="tit" id="ddm-t"></div><div class="dd-list" id="ddm-l"></div></div></div>
+<div class="modal hide" id="el"><div class="box">
+  <div class="tit">Editar lista</div>
+  <label for="el-nome">Nome da lista</label>
+  <input id="el-nome" autocomplete="off">
+  <label>Quem pode ver?</label>
+  <div class="seg" id="el-tipo"><button type="button" data-c="0">Particular</button><button type="button" data-c="1">Compartilhada</button></div>
+  <p id="el-erro" class="c erro"></p>
+  <div class="row"><button id="el-ok" class="bt">Salvar</button><button id="el-x" class="sec bt">Cancelar</button></div>
+  <button id="el-del" class="bt perigo" style="width:100%;margin-top:12px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Excluir lista</button>
+</div></div>
 <div class="modal hide" id="tp"><div class="box">
   <div class="tit">Lista “<span id="tp-nome"></span>”</div>
   <p class="c" style="margin:6px 0 14px">Quem pode ver esta lista?</p>
@@ -332,14 +344,14 @@ function ddSync(){ DDS.forEach(([id])=>{ const s=$(id), o=s.options[s.selectedIn
 
 /* ---------- login ---------- */
 const DOMINIO = '@gastosvoz.app';
-let usuario = '';
+let usuario = '', meuId = '';
 async function iniciar(){
   const { data:{ session } } = await sb.auth.getSession();
   $('login').classList.toggle('hide', !!session);
   mostrarAba(!!session);
   $('conta').classList.toggle('hide', !session);
   if (session) {
-    usuario = (session.user.email||'').split('@')[0];
+    usuario = (session.user.email||'').split('@')[0]; meuId = session.user.id;
     $('quem').textContent = usuario; $('av').textContent = usuario.charAt(0).toUpperCase();
     if (!sg('pag') && PESSOAS.map(p=>p.toLowerCase()).includes(usuario)) pagPadrao = usuario.charAt(0).toUpperCase()+usuario.slice(1);
     carregarProjetos();
@@ -576,18 +588,39 @@ $('salvar').onclick = async () => {
 
 /* ---------- voz ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const EH_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const ERROS_VOZ = { 'not-allowed':'Permita o uso do microfone no navegador e tente de novo.', 'service-not-allowed':'Permita o uso do microfone no navegador e tente de novo.',
+  'audio-capture':'Microfone não encontrado.', 'network':'Sem internet para reconhecer a voz.', 'language-not-supported':'Idioma não suportado.' };
 function ligarVoz(mic, dica, txt, aoTexto, padrao){
-  let rec = null;
+  let rec = null, tSil = null;
+  const msg = t => { $(dica).textContent = t; };
+  function iniciarEscuta(tentativa){
+    let final = '', interim = '', erro = '', entregue = false;
+    const r = rec = new SR(); r.lang = 'pt-BR'; r.interimResults = true; r.maxAlternatives = 1;
+    r.continuous = !EH_IOS;                       // iPhone: uma frase por toque; demais: espera a pausa
+    const silencio = ms => { clearTimeout(tSil); tSil = setTimeout(()=>{ try{ r.stop(); }catch(e){} }, ms); };
+    r.onstart = () => { $(mic).classList.add('on'); msg('Ouvindo…'); silencio(8000); };  // sem fala em 8 s: encerra
+    r.onresult = e => {
+      final = ''; interim = '';
+      for (let i=0;i<e.results.length;i++) { const tr = e.results[i][0].transcript; if (e.results[i].isFinal) final += tr+' '; else interim += tr+' '; }
+      msg('“'+(final+interim).trim()+'”');
+      silencio(2200);                              // terminou de falar: fecha apos 2,2 s de pausa
+    };
+    r.onerror = e => { erro = e.error; if (e.error!=='no-speech' && e.error!=='aborted') msg(ERROS_VOZ[e.error] || 'Voz indisponível ('+e.error+'). Use o microfone do teclado.'); };
+    r.onend = () => {
+      clearTimeout(tSil); $(mic).classList.remove('on'); if (rec===r) rec = null;
+      const texto = (final+' '+interim).replace(/\s+/g,' ').trim();
+      if (texto && !entregue) { entregue = true; msg(''); aoTexto(texto); return; }
+      if (erro && erro!=='no-speech' && erro!=='aborted') return;     // erro real: mantem a mensagem
+      if (tentativa < 1) { msg('Não ouvi, tentando de novo…'); setTimeout(()=>iniciarEscuta(tentativa+1), 250); return; }
+      msg('Não ouvi nada. Toque no microfone e fale de novo.');
+    };
+    try { r.start(); } catch(e){ rec = null; msg('Toque no microfone de novo.'); }
+  }
   $(mic).onclick = () => {
-    if (!SR) { $(txt).focus(); $(dica).textContent='Toque no microfone do teclado do iPhone para ditar.'; return; }
-    if (rec) { rec.stop(); return; }
-    rec = new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.continuous=false;
-    let final='';
-    rec.onstart = () => { $(mic).classList.add('on'); $(dica).textContent='Ouvindo…'; };
-    rec.onresult = e => { final = Array.from(e.results).map(r=>r[0].transcript).join(' '); $(dica).textContent='“'+final+'”'; };
-    rec.onerror = e => { $(dica).textContent='Voz indisponível aqui ('+e.error+'). Toque no campo e use o microfone do teclado.'; $(txt).focus(); };
-    rec.onend = () => { $(mic).classList.remove('on'); rec=null; $(dica).textContent=padrao; if (final) aoTexto(final); };
-    rec.start();
+    if (!SR) { $(txt).focus(); msg('Toque no microfone do teclado do iPhone para ditar.'); return; }
+    if (rec) { try{ rec.stop(); }catch(e){} return; }           // 2o toque = terminar agora
+    iniciarEscuta(0);
   };
 }
 ligarVoz('mic','dica','txt', t=>processar(t), '');
@@ -737,6 +770,41 @@ $('c-lista').onclick = async e => {
 $('c-limpar').onclick = async () => {
   const ids = itensDaLista().filter(i=>i.concluido).map(i=>i.id); if (!ids.length || !confirm('Apagar '+ids.length+' item(ns) concluído(s)?')) return;
   itens = itens.filter(i=>!ids.includes(i.id)); desenharCompras(); await sb.from('compras').delete().in('id', ids);
+};
+
+/* ---------- editar / excluir lista ---------- */
+let elComp = false;
+function setTipoEl(c){ elComp=c; document.querySelectorAll('#el-tipo button').forEach(b=>b.classList.toggle('on', (b.dataset.c==='1')===c)); }
+$('el-tipo').onclick = e => { const b=e.target.closest('button'); if (b) setTipoEl(b.dataset.c==='1'); };
+$('c-edit').onclick = () => {
+  const L = deChave(listaAtual); $('el-nome').value = L.nome; $('el-erro').textContent=''; setTipoEl(L.comp);
+  $('el').classList.remove('hide');
+};
+$('el-x').onclick = () => $('el').classList.add('hide');
+$('el').addEventListener('click', e => { if (e.target.id==='el') $('el').classList.add('hide'); });
+const trocarExtra = (de, para) => { const ex = getExtra().filter(k=>k!==de); if (para) ex.push(para); sg('listasExtra', JSON.stringify([...new Set(ex)])); };
+$('el-ok').onclick = async () => {
+  const antigo = deChave(listaAtual), nome = cap($('el-nome').value.trim());
+  if (!nome) { $('el-erro').textContent='Informe o nome da lista.'; return; }
+  const novaK = chave(nome, elComp);
+  if (novaK === listaAtual) { $('el').classList.add('hide'); return; }
+  if (chavesListas().includes(novaK)) { $('el-erro').textContent='Já existe uma lista com esse nome e tipo.'; return; }
+  const meus = itensDaLista();
+  if (antigo.comp && !elComp && meus.some(i=>i.usuario!==meuId)) { $('el-erro').textContent='Tem itens de outra pessoa nesta lista. Ela não pode virar particular.'; return; }
+  if (meus.length) {
+    const { error } = await sb.from('compras').update({ lista:nome, compartilhada:elComp }).eq('lista', antigo.nome).eq('compartilhada', antigo.comp);
+    if (error) { $('el-erro').textContent='Erro: '+error.message; return; }
+    meus.forEach(i=>{ i.lista=nome; i.compartilhada=elComp; });
+  }
+  trocarExtra(listaAtual, novaK); listaAtual = novaK; sg('lista', novaK);
+  $('el').classList.add('hide'); desenharCompras(); toast('<div class="t"><b>Lista atualizada</b></div>', 2500);
+};
+$('el-del').onclick = async () => {
+  const L = deChave(listaAtual), n = itensDaLista().length;
+  if (!confirm(`Excluir a lista “${L.nome}”${n?' e seus '+n+' item(ns)':''}? Isso não pode ser desfeito.`)) return;
+  if (n) { const { error } = await sb.from('compras').delete().eq('lista', L.nome).eq('compartilhada', L.comp); if (error) { $('el-erro').textContent='Erro: '+error.message; return; } }
+  itens = itens.filter(i=>chave(i.lista,i.compartilhada)!==listaAtual); trocarExtra(listaAtual, null);
+  listaAtual = 'p|Compras'; sg('lista', listaAtual); $('el').classList.add('hide'); desenharCompras(); toast('<div class="t"><b>Lista excluída</b></div>', 2500);
 };
 
 /* ---------- exportar Excel / PDF ---------- */
