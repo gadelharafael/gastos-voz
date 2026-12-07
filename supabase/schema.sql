@@ -1,4 +1,4 @@
--- App sem login: acesso aberto a quem tem o link
+-- Acesso somente para usuarios logados
 -- Rode no Supabase: SQL Editor > New query > colar > Run
 drop table if exists lancamentos;
 drop table if exists gastos;
@@ -26,11 +26,11 @@ create index on gastos (projeto, data);
 
 alter table projetos enable row level security;
 alter table gastos enable row level security;
-create policy "projetos_todos" on projetos for all to anon, authenticated using (true) with check (true);
-create policy "gastos_todos" on gastos for all to anon, authenticated using (true) with check (true);
+create policy "projetos_todos" on projetos for all to authenticated using (true) with check (true);
+create policy "gastos_todos" on gastos for all to authenticated using (true) with check (true);
 
-grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on projetos, gastos to anon, authenticated;
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on projetos, gastos to authenticated;
 
 insert into projetos (nome, orcamento) values
   ('Apartamentos Flores do Cerrado Ecoresort', 1000000),
