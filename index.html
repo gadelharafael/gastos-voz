@@ -165,6 +165,16 @@ select.ddl{display:none}
   .kpis{grid-template-columns:1.6fr 1fr 1fr}
 }
 @media (min-width:900px){.abas{max-width:380px}}
+
+.seg{display:flex;gap:6px;padding:4px;background:#0b110e99;border:1px solid var(--bd);border-radius:14px;margin:5px 0}
+.seg button{flex:1;background:none;color:var(--mut);box-shadow:none;padding:10px}.seg button.on{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#06231a}
+.tp-b{display:block;width:100%;text-align:left;margin:8px 0;padding:16px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.tp-b b{display:block;font-size:17px}.tp-b small{color:var(--mut);font-weight:400}
+.tp-b:first-of-type:hover,.tp-b:hover{border-color:var(--ver)}
+.tag{margin-left:8px;font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:#ffffff12;color:var(--mut);white-space:nowrap}
+.tag.comp{background:#34d39922;color:var(--ver)}
+.chip .i{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.cabl .tit{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -240,7 +250,7 @@ select.ddl{display:none}
     <button id="c-env" class="bt hide" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
   </div></aside>
   <div class="col-b"><div class="card">
-    <div class="row cabl"><div class="tit" id="c-tit">Compras</div><b id="c-cont"></b></div>
+    <div class="row cabl"><div class="tit" id="c-tit"></div><b id="c-cont"></b></div>
     <div class="barra"><i id="c-bar"></i></div>
     <div class="row" style="margin-bottom:10px"><button id="cx-xls" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Excel</button><button id="cx-pdf" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 13h4M10 17h4"/></svg>PDF</button></div>
     <div class="chips" id="c-filtro"><button class="chip on" data-f="pend">Pendentes</button><button class="chip" data-f="todos">Todos</button><button class="chip" data-f="ok">Concluídos</button></div>
@@ -258,8 +268,16 @@ select.ddl{display:none}
   <div class="row"><button id="pm-ok" class="bt">Salvar</button><button id="pm-x" class="sec bt">Cancelar</button></div>
 </div></div>
 <div class="modal hide" id="ddm"><div class="box"><div class="tit" id="ddm-t"></div><div class="dd-list" id="ddm-l"></div></div></div>
+<div class="modal hide" id="tp"><div class="box">
+  <div class="tit">Lista “<span id="tp-nome"></span>”</div>
+  <p class="c" style="margin:6px 0 14px">Quem pode ver esta lista?</p>
+  <button id="tp-priv" class="tp-b"><b>Particular</b><small>Só você vê</small></button>
+  <button id="tp-comp" class="tp-b"><b>Compartilhada</b><small>Você e <span id="tp-outro"></span> veem e marcam</small></button>
+</div></div>
 <div class="modal hide" id="nl"><div class="box">
   <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Nova lista</div>
+  <label>Quem pode ver?</label>
+  <div class="seg" id="nl-tipo"><button type="button" data-c="0" class="on">Particular</button><button type="button" data-c="1">Compartilhada</button></div>
   <label for="nl-nome">Nome da lista</label>
   <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><input id="nl-nome" placeholder="Ex.: Mercado, Tarefas da obra" autocomplete="off"></div>
   <p id="nl-erro" class="c erro"></p>
@@ -574,10 +592,17 @@ function ligarVoz(mic, dica, txt, aoTexto, padrao){
 }
 ligarVoz('mic','dica','txt', t=>processar(t), '');
 
-/* ---------- compras / tarefas (privado por usuario) ---------- */
-let itens = [], listaAtual = sg('lista') || 'Compras', filtroC = 'pend', ultimosC = [];
-const getExtra = () => { try { return JSON.parse(sg('listasExtra')||'[]'); } catch(e){ return []; } };
+/* ---------- compras / tarefas (particular ou compartilhada) ---------- */
+// lista = chave "p|Nome" (particular) ou "c|Nome" (compartilhada com o outro socio)
+const chave = (nome, comp) => (comp?'c|':'p|')+nome;
+const deChave = k => ({ comp: k.startsWith('c|'), nome: k.slice(2) });
+const normChave = k => /^[pc]\|/.test(k||'') ? k : 'p|'+(k||'Compras');
+let itens = [], listaAtual = normChave(sg('lista')), filtroC = 'pend', ultimosC = [], pendente = null;
+const getExtra = () => { try { return JSON.parse(sg('listasExtra')||'[]').map(normChave); } catch(e){ return []; } };
 const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const outroSocio = () => PESSOAS.find(p=>p.toLowerCase()!==usuario) || 'o outro';
+const LOCK='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+const PPL='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2A6.5 6.5 0 0 1 21.5 20"/></svg>';
 function itensDeTexto(t){
   let s = t.trim();
   for (let i=0;i<3;i++) s = s.replace(/^\s*(por favor[, ]*)?(adicion[ae]r?|anot[ae]r?|coloc[ae]r?|inclu[ia]r?|compr[ae]r?|preciso (de |comprar )?|tenho que (comprar )?|na lista( de compras?)?|lista( de compras?)?)\b[:,]?\s*/i,'');
@@ -588,13 +613,15 @@ async function carregarCompras(){
   if (error) { $('c-lista').innerHTML = '<p class="c">Erro: '+esc(error.message)+'<br>Rode o arquivo compras.sql no Supabase.</p>'; return; }
   itens = data; desenharCompras();
 }
-function nomesListas(){ return [...new Set(['Compras', ...getExtra(), ...itens.map(i=>i.lista)])]; }
+const itensDaLista = () => itens.filter(i=>chave(i.lista, i.compartilhada)===listaAtual);
+function chavesListas(){ return [...new Set(['p|Compras', ...getExtra(), ...itens.map(i=>chave(i.lista, i.compartilhada))])]; }
 function desenharCompras(){
-  const nomes = nomesListas(); if (!nomes.includes(listaAtual)) listaAtual = 'Compras';
-  $('c-listas').innerHTML = nomes.map(n=>`<button class="chip${n===listaAtual?' on':''}" data-l="${esc(n)}">${esc(n)}</button>`).join('')+'<button class="chip" data-novo="1">+ Nova lista</button>';
+  const ks = chavesListas(); if (!ks.includes(listaAtual)) listaAtual = 'p|Compras';
+  $('c-listas').innerHTML = ks.map(k=>{ const l=deChave(k); return `<button class="chip${k===listaAtual?' on':''}" data-l="${esc(k)}">${l.comp?PPL:LOCK}${esc(l.nome)}</button>`; }).join('')+'<button class="chip" data-novo="1">+ Nova lista</button>';
   document.querySelectorAll('#c-filtro .chip').forEach(b=>b.classList.toggle('on', b.dataset.f===filtroC));
-  const da = itens.filter(i=>i.lista===listaAtual), ok = da.filter(i=>i.concluido).length;
-  $('c-tit').textContent = listaAtual; $('c-cont').textContent = da.length ? `${ok} de ${da.length}` : '';
+  const L = deChave(listaAtual), da = itensDaLista(), ok = da.filter(i=>i.concluido).length;
+  $('c-tit').innerHTML = `${L.comp?PPL:LOCK}${esc(L.nome)}<em class="tag ${L.comp?'comp':''}">${L.comp?'Compartilhada com '+esc(outroSocio()):'Particular'}</em>`;
+  $('c-cont').textContent = da.length ? `${ok} de ${da.length}` : '';
   $('c-bar').style.width = da.length ? ok/da.length*100+'%' : '0';
   const ver = da.filter(i=> filtroC==='todos' || (filtroC==='ok') === !!i.concluido).sort((a,b)=>(a.concluido-b.concluido)||(a.id-b.id));
   $('c-lista').innerHTML = ver.length ? ver.map(i=>`<div class="ci${i.concluido?' ok':''}" data-id="${i.id}">
@@ -606,55 +633,89 @@ function desenharCompras(){
 }
 const NOTEI='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const XI='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-// "crie uma lista do churrasco: carne, carvão e cerveja" -> cria a lista e ja preenche
+// detecta se a frase diz "particular" ou "compartilhada"
+const RE_COMP = /\b(compartilhad[ao]s?|em conjunto|nossa|pra n[óo]s|para n[óo]s|com (?:o )?(?:edilson|rafael)|eu e (?:o )?(?:edilson|rafael))\b/i;
+const RE_PRIV = /\b(particular|privad[ao]|pessoal|s[óo] minha|somente minha|apenas minha|s[óo] pra mim|s[óo] para mim)\b/i;
+function sinalizador(t){
+  const comp = RE_COMP.test(t), priv = RE_PRIV.test(t);
+  return { flag: comp && !priv ? true : priv && !comp ? false : null, limpo: t.replace(RE_COMP,' ').replace(RE_PRIV,' ').replace(/\s{2,}/g,' ').trim() };
+}
+// "crie uma lista do churrasco: carne, carvão e cerveja"
 function comandoLista(t){
   const m = t.trim().match(/^(?:por favor[, ]*)?(?:cri[ae]r?|nov[ao]|fa[çc]a|faz(?:er)?|mont[ae]r?|ger[ae]r?)\s+(?:uma?\s+)?(?:nov[ao]\s+)?lista\s*(?:de\s+|do\s+|da\s+|dos\s+|das\s+|para\s+(?:o\s+|a\s+)?|chamada\s+)?(.*)$/i);
   if (!m) return null;
   const resto = m[1].trim();
   const p = resto.match(/^(.+?)\s*(?::|,|;|\s+com\s+(?:os\s+|as\s+)?(?:itens?\s+)?|\s+contendo\s+|\s+incluindo\s+|\s+tendo\s+|\s+para comprar\s+)\s*(.*)$/i);
-  const nome = cap((p ? p[1] : resto).replace(/[.\s]+$/,'').trim());
+  const nome = cap((p ? p[1] : resto).replace(/[.\s]+$/,'').replace(/^(de|do|da)\s+/i,'').trim());
   return nome ? { nome, itens: p ? p[2] : '' } : null;
 }
 async function interpretarLista(t){
   try {
-    const { data, error } = await sb.functions.invoke('interpretar', { body:{ modo:'lista', texto:t, listas:nomesListas() } });
+    const { data, error } = await sb.functions.invoke('interpretar', { body:{ modo:'lista', texto:t, listas:chavesListas().map(k=>deChave(k).nome) } });
     if (!error && data && Array.isArray(data.itens) && data.itens.length) return data;
   } catch(e){}
   return null;
 }
+async function inserirItens(lista, comp, criou){
+  const { data, error } = await sb.from('compras').insert(lista.map(item=>({ item, lista:deChave(listaAtual).nome, compartilhada:comp }))).select();
+  if (error) { $('c-dica').textContent='Erro: '+error.message; return; }
+  ultimosC = data.map(x=>x.id); itens = itens.concat(data); filtroC = filtroC==='ok' ? 'pend' : filtroC; desenharCompras();
+  toast(`<div class="t"><b>${criou?'Lista “'+esc(deChave(listaAtual).nome)+'” criada · ':''}${data.length} ${data.length>1?'itens':'item'}</b><br>${esc(data.map(x=>x.item).join(', ')).slice(0,90)}</div><button class="sec" id="c-un">Desfazer</button>`, 7000);
+}
+// cria a lista (se preciso), seleciona e adiciona os itens
+async function finalizarLista(nome, comp, lista){
+  const k = chave(nome, comp);
+  if (!chavesListas().includes(k)) sg('listasExtra', JSON.stringify([...getExtra(), k]));
+  listaAtual = k; sg('lista', k); filtroC = 'pend'; desenharCompras();
+  if (lista.length) await inserirItens(lista, comp, true);
+  else toast(`<div class="t"><b>Lista “${esc(nome)}” criada</b><br>${comp?'Compartilhada com '+esc(outroSocio()):'Particular'}. Agora fale os itens.</div>`, 4500);
+}
 async function adicionarItens(t){
   $('c-dica').textContent = 'Montando a lista…';
   const ia = await interpretarLista(t); $('c-dica').textContent = '';
-  const cmd = ia ? (ia.lista ? { nome: cap(String(ia.lista)), itens: '' } : null) : comandoLista(t);
+  const sn = sinalizador(t);
+  const cmd = ia ? (ia.lista ? { nome: cap(String(ia.lista)), itens: '' } : null) : comandoLista(sn.limpo);
+  const flag = ia && typeof ia.compartilhada==='boolean' ? ia.compartilhada : sn.flag;
+  $('c-txt').value=''; $('c-env').classList.add('hide');
+  const lista = ia ? ia.itens.map(x=>cap(String(x).trim())).filter(Boolean) : null;
   if (cmd) {
-    if (!nomesListas().some(x=>norm(x)===norm(cmd.nome))) sg('listasExtra', JSON.stringify([...getExtra(), cmd.nome]));
-    listaAtual = nomesListas().find(x=>norm(x)===norm(cmd.nome)) || cmd.nome; sg('lista', listaAtual); filtroC='pend';
-    t = cmd.itens; if (!ia && !t.trim()) { desenharCompras(); $('c-txt').value=''; $('c-env').classList.add('hide'); toast(`<div class="t"><b>Lista “${esc(listaAtual)}” criada</b><br>Agora fale os itens.</div>`, 4000); return; }
+    const itensLista = lista || itensDeTexto(cmd.itens);
+    const existe = chavesListas().find(k=>norm(deChave(k).nome)===norm(cmd.nome) && (flag===null || deChave(k).comp===flag));
+    if (existe) { const l=deChave(existe); await finalizarLista(l.nome, l.comp, itensLista); return; }
+    if (flag===null) { pendente = { nome:cmd.nome, lista:itensLista }; $('tp-nome').textContent = cmd.nome; $('tp-outro').textContent = outroSocio(); $('tp').classList.remove('hide'); return; }
+    await finalizarLista(cmd.nome, flag, itensLista); return;
   }
-  const lista = ia ? ia.itens.map(x=>cap(String(x).trim())).filter(Boolean) : itensDeTexto(t); $('c-txt').value=''; $('c-env').classList.add('hide');
-  if (!lista.length) { $('c-dica').textContent='Não entendi. Tente de novo.'; return; }
-  const { data, error } = await sb.from('compras').insert(lista.map(item=>({ item, lista:listaAtual }))).select();
-  if (error) { $('c-dica').textContent='Erro: '+error.message; return; }
-  ultimosC = data.map(x=>x.id); itens = itens.concat(data); filtroC = filtroC==='ok' ? 'pend' : filtroC; desenharCompras();
-  $('c-dica').textContent='';
-  toast(`<div class="t"><b>${cmd?'Lista “'+esc(listaAtual)+'” criada · ':''}${data.length} ${data.length>1?'itens':'item'}</b><br>${esc(data.map(x=>x.item).join(', ')).slice(0,90)}</div><button class="sec" id="c-un">Desfazer</button>`, 7000);
+  const itensAdd = lista || itensDeTexto(t);
+  if (!itensAdd.length) { $('c-dica').textContent='Não entendi. Tente de novo.'; return; }
+  await inserirItens(itensAdd, deChave(listaAtual).comp, false);
 }
 ligarVoz('c-mic','c-dica','c-txt', adicionarItens, '');
+// escolha particular / compartilhada (quando a frase nao diz)
+async function escolherTipo(comp){
+  $('tp').classList.add('hide'); if (!pendente) return; const p = pendente; pendente = null;
+  await finalizarLista(p.nome, comp, p.lista);
+}
+$('tp-priv').onclick = () => escolherTipo(false);
+$('tp-comp').onclick = () => escolherTipo(true);
+$('tp').addEventListener('click', e => { if (e.target.id==='tp') { $('tp').classList.add('hide'); pendente=null; } });
 let tCom=null;
 $('c-txt').oninput = () => { clearTimeout(tCom); $('c-env').classList.toggle('hide', !$('c-txt').value.trim()); if ($('c-txt').value.trim()) tCom=setTimeout(()=>adicionarItens($('c-txt').value), 3000); };
 $('c-env').onclick = () => { clearTimeout(tCom); adicionarItens($('c-txt').value); };
 $('c-filtro').onclick = e => { const f=e.target.dataset.f; if (f) { filtroC=f; desenharCompras(); } };
 $('c-listas').onclick = e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  if (b.dataset.novo) { $('nl-nome').value=''; $('nl-erro').textContent=''; $('nl').classList.remove('hide'); setTimeout(()=>$('nl-nome').focus(),50); return; }
+  if (b.dataset.novo) { $('nl-nome').value=''; $('nl-erro').textContent=''; setTipoNl(false); $('nl').classList.remove('hide'); setTimeout(()=>$('nl-nome').focus(),50); return; }
   listaAtual = b.dataset.l; sg('lista', listaAtual); desenharCompras();
 };
+let nlComp = false;
+function setTipoNl(c){ nlComp=c; document.querySelectorAll('#nl-tipo button').forEach(b=>b.classList.toggle('on', (b.dataset.c==='1')===c)); }
+$('nl-tipo').onclick = e => { const b=e.target.closest('button'); if (b) setTipoNl(b.dataset.c==='1'); };
 $('nl-x').onclick = () => $('nl').classList.add('hide');
 $('nl').addEventListener('click', e => { if (e.target.id==='nl') $('nl').classList.add('hide'); });
 $('nl-ok').onclick = () => {
   const n = cap($('nl-nome').value.trim()); if (!n) { $('nl-erro').textContent='Informe o nome da lista.'; return; }
-  if (nomesListas().some(x=>norm(x)===norm(n))) { $('nl-erro').textContent='Já existe uma lista com esse nome.'; return; }
-  sg('listasExtra', JSON.stringify([...getExtra(), n])); listaAtual = n; sg('lista', n); $('nl').classList.add('hide'); desenharCompras();
+  if (chavesListas().includes(chave(n, nlComp))) { $('nl-erro').textContent='Já existe uma lista com esse nome.'; return; }
+  $('nl').classList.add('hide'); finalizarLista(n, nlComp, []);
 };
 $('c-lista').onclick = async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
@@ -674,10 +735,9 @@ $('c-lista').onclick = async e => {
   }
 };
 $('c-limpar').onclick = async () => {
-  const ids = itens.filter(i=>i.lista===listaAtual && i.concluido).map(i=>i.id); if (!ids.length || !confirm('Apagar '+ids.length+' item(ns) concluído(s)?')) return;
+  const ids = itensDaLista().filter(i=>i.concluido).map(i=>i.id); if (!ids.length || !confirm('Apagar '+ids.length+' item(ns) concluído(s)?')) return;
   itens = itens.filter(i=>!ids.includes(i.id)); desenharCompras(); await sb.from('compras').delete().in('id', ids);
 };
-
 
 /* ---------- exportar Excel / PDF ---------- */
 const LIBS = { xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -737,15 +797,15 @@ async function exportarFin(fmt){
 $('x-xls').onclick = () => exportarFin('xls');
 $('x-pdf').onclick = () => exportarFin('pdf');
 async function exportarCompras(fmt){
-  const da = itens.filter(i=>i.lista===listaAtual).sort((a,b)=>(a.concluido-b.concluido)||(a.id-b.id));
+  const da = itensDaLista().sort((a,b)=>(a.concluido-b.concluido)||(a.id-b.id));
   if (!da.length) return alert('A lista está vazia.');
-  const linhas = da.map(i=>[i.concluido?'Sim':'Não', i.item, i.obs||'']), base='lista-'+slug(listaAtual)+'-'+new Date().toLocaleDateString('sv-SE');
+  const listaNome = deChave(listaAtual).nome, linhas = da.map(i=>[i.concluido?'Sim':'Não', i.item, i.obs||'']), base='lista-'+slug(listaNome)+'-'+new Date().toLocaleDateString('sv-SE');
   try {
     if (fmt==='xls') {
       await carregarLib('xlsx'); const X=window.XLSX, wb=X.utils.book_new();
-      const ws=X.utils.aoa_to_sheet([['Concluído','Item','Observação'],...linhas]); ws['!cols']=[{wch:11},{wch:40},{wch:50}]; X.utils.book_append_sheet(wb,ws,listaAtual.slice(0,30)); X.writeFile(wb, base+'.xlsx');
+      const ws=X.utils.aoa_to_sheet([['Concluído','Item','Observação'],...linhas]); ws['!cols']=[{wch:11},{wch:40},{wch:50}]; X.utils.book_append_sheet(wb,ws,listaNome.slice(0,30)); X.writeFile(wb, base+'.xlsx');
     } else {
-      const ok=da.filter(i=>i.concluido).length, doc = await prepPdf(listaAtual, `${ok} de ${da.length} concluídos · ${hojeBR()}`);
+      const ok=da.filter(i=>i.concluido).length, doc = await prepPdf(listaNome, `${deChave(listaAtual).comp?'Compartilhada':'Particular'} · ${ok} de ${da.length} concluídos · ${hojeBR()}`);
       doc.autoTable({ ...TAB, startY:100, head:[['✓','Item','Observação']], body:linhas.map(l=>[l[0]==='Sim'?'[x]':'[  ]',l[1],l[2]]), styles:{ fontSize:11, cellPadding:7 }, columnStyles:{0:{cellWidth:36,halign:'center'}} });
       rodape(doc); doc.save(base+'.pdf');
     }

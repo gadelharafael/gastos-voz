@@ -23,6 +23,7 @@ Deno.serve(async (req) => {
         system: modo === "lista"
           ? `Voce organiza listas de compras/tarefas faladas em portugues. Responda SOMENTE JSON: ` +
             `{"lista": nome curto da lista se o usuario pediu para criar/usar uma lista especifica (ex.: "Churrasco"), senao null,` +
+            ` "compartilhada": true se disse compartilhada/em conjunto/para nos, false se disse particular/privada/so minha, null se nao disse,` +
             ` "itens": [strings curtas, uma por item, com quantidade se citada, primeira letra maiuscula]}. ` +
             `Listas existentes: ${JSON.stringify(listas ?? [])}. Se a frase citar uma lista existente, use exatamente esse nome.`
           : `Extraia um lancamento de gasto de uma frase falada em portugues. Responda SOMENTE JSON: ` +
