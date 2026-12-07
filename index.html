@@ -152,6 +152,19 @@ select.ddl{display:none}
 .chip{font-weight:600}.sel .ddb .i{color:var(--ouro)}
 .pill:has(.i:only-child){width:38px;height:38px;padding:0;justify-content:center;border-radius:50%}
 .pill .i{width:19px;height:19px}
+
+.abas.hide,.conta.hide{display:none}
+@media (min-width:600px) and (max-width:899px){
+  main{max-width:680px;padding:20px 24px 50px}
+  .kpis{grid-template-columns:1.4fr 1fr 1fr}.kbig{grid-column:auto}
+  .graficos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.graficos .g-mes{grid-column:1/3}.graficos .card{margin-bottom:0}
+  .modal{align-items:center;padding:20px}.modal .box{border-radius:24px}
+}
+@media (min-width:900px) and (max-width:1199px){
+  .layout{grid-template-columns:320px 1fr}
+  .kpis{grid-template-columns:1.6fr 1fr 1fr}
+}
+@media (min-width:900px){.abas{max-width:380px}}
 </style>
 </head>
 <body>
@@ -209,7 +222,16 @@ select.ddl{display:none}
     <button id="mais" class="sec hide" style="width:100%;margin-top:8px">Ver mais</button>
   </div>
   </div></div>
-  <section id="compras" class="hide">
+  
+<div class="modal hide" id="conf"><div class="box">
+    <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Confirmar lançamento</div>
+    <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg><input id="f-desc" placeholder="Descrição"></div>
+    <div class="row"><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2 0 1.3 1.1 1.7 2.7 2.1s2.9.8 2.9 2.2c0 1.3-1.2 2.1-2.9 2.1-1.3 0-2.4-.5-3-1.5M12 6.2v1.6M12 16.2v1.6"/></svg><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"></div><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input id="f-data" type="date"></div></div>
+    <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
+    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
+  </div></div>
+  </section>
+<section id="compras" class="hide">
   <div class="chips" id="c-listas"></div>
   <div class="layout"><aside class="col-a"><div class="card">
     <button id="c-mic" class="micb" aria-label="Falar"><svg class="i big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -225,14 +247,6 @@ select.ddl{display:none}
     <button id="c-limpar" class="sec bt hide" style="width:100%;margin-top:10px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Limpar concluídos</button>
   </div></div></div>
 </section>
-<div class="modal hide" id="conf"><div class="box">
-    <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Confirmar lançamento</div>
-    <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg><input id="f-desc" placeholder="Descrição"></div>
-    <div class="row"><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2 0 1.3 1.1 1.7 2.7 2.1s2.9.8 2.9 2.2c0 1.3-1.2 2.1-2.9 2.1-1.3 0-2.4-.5-3-1.5M12 6.2v1.6M12 16.2v1.6"/></svg><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"></div><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input id="f-data" type="date"></div></div>
-    <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
-    <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
-  </div></div>
-  </section>
 <div class="modal hide" id="pm"><div class="box">
   <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span id="pm-t">Novo projeto</span></div>
   <label for="pm-nome">Nome do projeto</label>
