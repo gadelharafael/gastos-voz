@@ -365,7 +365,12 @@ $('entrar').onclick = async () => {
   if (!error) { $('sn').value=''; iniciar(); }
 };
 $('sn').onkeydown = e => { if (e.key==='Enter') $('entrar').click(); };
-$('sair').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); $('toast').classList.add('hide'); ultimo=null; itens=[]; iniciar(); };
+$('sair').onclick = async e => {
+  e.preventDefault();
+  try { await Promise.race([ sb.auth.signOut({ scope:'local' }), new Promise(r=>setTimeout(r,1500)) ]); } catch(_){}
+  try { Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k)); } catch(_){}
+  location.reload();      // recarrega limpo: volta para a tela de login
+};
 $('altsenha').onclick = e => { e.preventDefault(); $('senha').classList.toggle('hide'); $('nserro').textContent=''; };
 $('ns-x').onclick = () => $('senha').classList.add('hide');
 $('ns-ok').onclick = async () => {
