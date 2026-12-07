@@ -103,6 +103,21 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 2px 0}
   button:hover{filter:brightness(1.08)}
   .item:hover{background:#ffffff08}
 }
+
+select.ddl{display:none}
+.dd{flex:1;min-width:0}
+.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin:5px 0;padding:13px 14px;border-radius:14px;
+ background:#0b110e99;color:var(--tx);border:1px solid var(--bd);box-shadow:none;font-weight:600}
+.ddb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb .i{width:18px;height:18px;color:var(--ver);transition:transform .2s}
+.ddb:focus-visible,.ddb.on{border-color:var(--ver);box-shadow:0 0 0 3px #34d39922}
+.sel .dd{flex:1}.sel .ddb{margin:0;height:100%;font-size:16px;background:var(--card)}
+.dd-list{margin-top:6px}
+.dd-it{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;box-shadow:none;
+ color:var(--tx);font-weight:500;padding:14px 12px;border-radius:14px;margin:2px 0}
+.dd-it:hover,.dd-it:active{background:#ffffff0f}
+.dd-it.sel-on{color:var(--ouro);background:#e8c46a14;font-weight:700}
+.dd-it .i{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -176,6 +191,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 2px 0}
   <p id="pm-erro" class="c erro"></p>
   <div class="row"><button id="pm-ok" class="bt">Salvar</button><button id="pm-x" class="sec bt">Cancelar</button></div>
 </div></div>
+<div class="modal hide" id="ddm"><div class="box"><div class="tit" id="ddm-t"></div><div class="dd-list" id="ddm-l"></div></div></div>
 </main>
 
 <script>
@@ -197,6 +213,31 @@ const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov'
 const CORES = ['#34d399','#e8c46a','#60a5fa','#f472b6','#a78bfa','#fb923c','#2dd4bf','#94a3b8'];
 const sg = (k,v) => { try{ v===undefined ? localStorage.getItem(k) : localStorage.setItem(k,v); }catch(e){} return v===undefined ? (()=>{try{return localStorage.getItem(k)}catch(e){return null}})() : v; };
 let projetos = [], todos = [], rows = [], periodo = 'tudo', limite = 25;
+
+
+/* ---------- combos personalizados ---------- */
+const CHEV='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const CHECK='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+const DDS = [['proj','Empreendimento'],['f-pag','Quem pagou'],['f-cat','Categoria']];
+DDS.forEach(([id,tit]) => {
+  const sel = $(id); sel.classList.add('ddl');
+  const w = document.createElement('div'); w.className='dd';
+  w.innerHTML = `<button type="button" class="ddb" id="${id}-b" aria-haspopup="listbox"><span></span>${CHEV}</button>`;
+  sel.parentNode.insertBefore(w, sel);
+  w.firstChild.onclick = () => {
+    $('ddm-t').textContent = tit;
+    $('ddm-l').innerHTML = Array.from(sel.options).map(o=>`<button type="button" class="dd-it${o.value===sel.value?' sel-on':''}" data-v="${esc(o.value)}"><span>${esc(o.text)}</span>${o.value===sel.value?CHECK:''}</button>`).join('');
+    $('ddm').classList.remove('hide'); $('ddm').dataset.alvo = id;
+  };
+});
+$('ddm-l').onclick = e => {
+  const b = e.target.closest('.dd-it'); if (!b) return;
+  const sel = $($('ddm').dataset.alvo); sel.value = b.dataset.v;
+  sel.dispatchEvent(new Event('change')); ddSync(); $('ddm').classList.add('hide');
+};
+$('ddm').addEventListener('click', e => { if (e.target.id==='ddm') $('ddm').classList.add('hide'); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') $('ddm').classList.add('hide'); });
+function ddSync(){ DDS.forEach(([id])=>{ const s=$(id), o=s.options[s.selectedIndex]; $(id+'-b').firstChild.textContent = o ? o.text : 'Selecione'; }); }
 
 /* ---------- login ---------- */
 const DOMINIO = '@gastosvoz.app';
@@ -242,7 +283,7 @@ async function carregarProjetos(){
   if (sel && projetos.some(p=>p.nome===sel)) $('proj').value = sel;
   $('f-pag').innerHTML = [...PESSOAS.map(p=>`<option value="${p}">${p} pagou</option>`),'<option value="Dividido">Dividido 50/50</option>'].join('');
   $('f-cat').innerHTML = CATEGORIAS.map(c=>`<option>${c}</option>`).join('');
-  carregar();
+  ddSync(); carregar();
 }
 async function carregar(){
   const proj = $('proj').value; sg('proj', proj);
@@ -399,7 +440,7 @@ function mostrar(o){
   $('f-data').value = o.data||hoje();
   $('f-pag').value = ['Rafael','Edilson','Dividido'].includes(o.pagador||o.pessoa) ? (o.pagador||o.pessoa) : 'Rafael';
   $('f-cat').value = CATEGORIAS.find(c=>norm(c)===norm(o.categoria)) || 'Outros';
-  $('conf').classList.remove('hide'); $('conf').scrollIntoView({behavior:'smooth'});
+  ddSync(); $('conf').classList.remove('hide');
 }
 let ultimo = null, tToast = null, pagPadrao = sg('pag') || 'Rafael';
 function dividir(valor, pag){ return { rafael: pag==='Rafael'?valor : pag==='Dividido'?valor/2 : 0, edilson: pag==='Edilson'?valor : pag==='Dividido'?valor/2 : 0 }; }
