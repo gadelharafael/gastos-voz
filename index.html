@@ -134,26 +134,42 @@ select.ddl{display:none}
 .micb{display:block;margin:2px auto 6px;width:104px;height:104px;border-radius:50%;padding:0;background:radial-gradient(circle at 30% 25%,#a7f3d0,#10b981 55%,#047857);box-shadow:0 0 0 8px #10b98122,0 0 0 18px #10b98111,0 14px 34px #10b98155}
 .micb.on{background:radial-gradient(circle at 30% 25%,#fecaca,#ef4444 55%,#b91c1c);animation:p 1.1s infinite}
 .c:empty{display:none}
+
+/* ---- icones premium ---- */
+.i{stroke-width:1.8}
+.tit{display:flex;align-items:center;gap:9px}.tit .i{width:20px;height:20px;color:var(--ver);flex:none}
+.k small{display:flex;align-items:center;gap:6px}.k small .i{width:15px;height:15px;color:var(--ver)}
+.kbig small .i{color:var(--ouro)}
+.campo{position:relative;flex:1;min-width:0}.campo>.i{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--mut);pointer-events:none;transition:color .2s}
+.campo input{padding-left:44px}.campo:focus-within>.i{color:var(--ver)}
+.conta{gap:10px;flex-wrap:wrap}
+.eu{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 5px;background:var(--card);border:1px solid var(--bd);border-radius:99px;color:var(--tx);font-weight:600;text-transform:capitalize}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#2b1f00;background:linear-gradient(135deg,#f5dc8f,#c8962c);box-shadow:0 4px 12px #c8962c44}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;font-size:14px;font-weight:600;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none;border-radius:99px}
+.pill .i{width:17px;height:17px;color:var(--ouro)}
+.pill:hover{border-color:var(--ouro)}
+#sair .i{color:var(--verm)}
+.chip{font-weight:600}.sel .ddb .i{color:var(--ouro)}
 </style>
 </head>
 <body>
 <main>
 <div id="toast" class="toast hide"></div>
 <div class="topo"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dc8f"/><stop offset="1" stop-color="#c8962c"/></linearGradient><linearGradient id="lv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#0b130f" stroke="url(#lg)" stroke-width="3"/><g fill="url(#lv)" opacity=".9"><ellipse cx="32" cy="14" rx="4.5" ry="8"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(60 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(120 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(180 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(240 32 32)"/><ellipse cx="32" cy="14" rx="4.5" ry="8" transform="rotate(300 32 32)"/></g><circle cx="32" cy="32" r="11" fill="url(#lg)"/><rect x="29" y="25" width="6" height="11" rx="3" fill="#0b130f"/><path d="M26.5 32a5.5 5.5 0 0 0 11 0M32 37.5V40" stroke="#0b130f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>
-<div class="conta hide" id="conta"><span id="quem"></span><a href="#" id="altsenha">Senha</a><a href="#" id="sair">Sair</a></div>
+<div class="conta hide" id="conta"><div class="eu"><span class="av" id="av"></span><span id="quem"></span></div><button type="button" class="pill" id="altsenha"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l3 3M14 9l2 2"/></svg>Senha</button><button type="button" class="pill" id="sair"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 17l5-5-5-5M21 12H9"/></svg>Sair</button></div>
 
 <nav id="abas" class="abas hide"><button data-aba="fin" class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>Financeiro</button><button data-aba="com"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg>Compras</button></nav>
 <section id="login" class="card hide">
-  <div class="tit">Entrar</div>
-  <input id="us" placeholder="Usuário (rafael ou edilson)" autocomplete="username" autocapitalize="none" autocorrect="off">
-  <input id="sn" type="password" placeholder="Senha" autocomplete="current-password">
+  <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Entrar</div>
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="us" placeholder="Usuário (rafael ou edilson)" autocomplete="username" autocapitalize="none" autocorrect="off"></div>
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 15v2"/></svg><input id="sn" type="password" placeholder="Senha" autocomplete="current-password"></div>
   <button id="entrar" class="bt" style="width:100%;margin-top:6px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Entrar</button>
   <p id="lerro" class="c"></p>
 </section>
 <section id="senha" class="card hide">
-  <div class="tit">Alterar senha</div>
-  <input id="ns1" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
-  <input id="ns2" type="password" placeholder="Repita a nova senha" autocomplete="new-password">
+  <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 15v2"/></svg>Alterar senha</div>
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 15v2"/></svg><input id="ns1" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password"></div>
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 15v2"/></svg><input id="ns2" type="password" placeholder="Repita a nova senha" autocomplete="new-password"></div>
   <div class="row" style="margin-top:8px"><button id="ns-ok" class="bt">Salvar senha</button><button id="ns-x" class="sec bt">Cancelar</button></div>
   <p id="nserro" class="c"></p>
 </section>
@@ -172,21 +188,21 @@ select.ddl{display:none}
   <div class="chips" id="per"></div>
 
   <div class="kpis">
-    <div class="card k kbig"><small>Total gasto</small><b id="k-tot">—</b>
+    <div class="card k kbig"><small><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2 0 1.3 1.1 1.7 2.7 2.1s2.9.8 2.9 2.2c0 1.3-1.2 2.1-2.9 2.1-1.3 0-2.4-.5-3-1.5M12 6.2v1.6M12 16.2v1.6"/></svg>Total gasto</small><b id="k-tot">—</b>
       <div class="barra"><i id="k-bar"></i></div><small id="k-orc"></small></div>
-    <div class="card k"><small>Rafael pagou</small><b id="k-r">—</b><small id="k-rp"></small></div>
-    <div class="card k"><small>Edilson pagou</small><b id="k-e">—</b><small id="k-ep"></small></div>
+    <div class="card k"><small><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Rafael pagou</small><b id="k-r">—</b><small id="k-rp"></small></div>
+    <div class="card k"><small><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Edilson pagou</small><b id="k-e">—</b><small id="k-ep"></small></div>
   </div>
   <div class="acerto" id="acerto"></div>
 
-  <div class="graficos"><div class="card g-mes"><div class="tit">Gasto por mês</div><div id="g-mes"></div></div>
-  <div class="card"><div class="tit">Para onde foi o dinheiro</div><div id="g-cat"></div></div>
-  <div class="card"><div class="tit">Maiores gastos</div><div id="g-top"></div></div></div>
+  <div class="graficos"><div class="card g-mes"><div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gasto por mês</div><div id="g-mes"></div></div>
+  <div class="card"><div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg>Para onde foi o dinheiro</div><div id="g-cat"></div></div>
+  <div class="card"><div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Maiores gastos</div><div id="g-top"></div></div></div>
 
 
 
   <div class="card">
-    <div class="row"><input id="busca" type="search" placeholder="Buscar lançamento…"><button id="csv" class="sec bt" style="flex:0 0 130px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exportar</button></div>
+    <div class="row"><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="busca" type="search" placeholder="Buscar lançamento…"></div><button id="csv" class="sec bt" style="flex:0 0 130px"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Exportar</button></div>
     <div id="lista"></div>
     <button id="mais" class="sec hide" style="width:100%;margin-top:8px">Ver mais</button>
   </div>
@@ -208,27 +224,27 @@ select.ddl{display:none}
   </div></div></div>
 </section>
 <div class="modal hide" id="conf"><div class="box">
-    <div class="tit">Confirmar lançamento</div>
-    <input id="f-desc" placeholder="Descrição">
-    <div class="row"><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"><input id="f-data" type="date"></div>
+    <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Confirmar lançamento</div>
+    <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg><input id="f-desc" placeholder="Descrição"></div>
+    <div class="row"><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2 0 1.3 1.1 1.7 2.7 2.1s2.9.8 2.9 2.2c0 1.3-1.2 2.1-2.9 2.1-1.3 0-2.4-.5-3-1.5M12 6.2v1.6M12 16.2v1.6"/></svg><input id="f-val" type="number" step="0.01" inputmode="decimal" placeholder="Valor R$"></div><div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input id="f-data" type="date"></div></div>
     <div class="row"><select id="f-pag"></select><select id="f-cat"></select></div>
     <div class="row" style="margin-top:8px"><button id="salvar" class="bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Salvar</button><button id="canc" class="sec bt"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button></div>
   </div></div>
   </section>
 <div class="modal hide" id="pm"><div class="box">
-  <div class="tit" id="pm-t">Novo projeto</div>
+  <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span id="pm-t">Novo projeto</span></div>
   <label for="pm-nome">Nome do projeto</label>
-  <input id="pm-nome" placeholder="Ex.: Pousada Cerrado" autocomplete="off">
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><input id="pm-nome" placeholder="Ex.: Pousada Cerrado" autocomplete="off"></div>
   <label for="pm-orc">Valor da obra (orçamento previsto)</label>
-  <input id="pm-orc" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2 0 1.3 1.1 1.7 2.7 2.1s2.9.8 2.9 2.2c0 1.3-1.2 2.1-2.9 2.1-1.3 0-2.4-.5-3-1.5M12 6.2v1.6M12 16.2v1.6"/></svg><input id="pm-orc" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off"></div>
   <p id="pm-erro" class="c erro"></p>
   <div class="row"><button id="pm-ok" class="bt">Salvar</button><button id="pm-x" class="sec bt">Cancelar</button></div>
 </div></div>
 <div class="modal hide" id="ddm"><div class="box"><div class="tit" id="ddm-t"></div><div class="dd-list" id="ddm-l"></div></div></div>
 <div class="modal hide" id="nl"><div class="box">
-  <div class="tit">Nova lista</div>
+  <div class="tit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Nova lista</div>
   <label for="nl-nome">Nome da lista</label>
-  <input id="nl-nome" placeholder="Ex.: Mercado, Tarefas da obra" autocomplete="off">
+  <div class="campo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><input id="nl-nome" placeholder="Ex.: Mercado, Tarefas da obra" autocomplete="off"></div>
   <p id="nl-erro" class="c erro"></p>
   <div class="row"><button id="nl-ok" class="bt">Criar</button><button id="nl-x" class="sec bt">Cancelar</button></div>
 </div></div>
@@ -289,7 +305,7 @@ async function iniciar(){
   $('conta').classList.toggle('hide', !session);
   if (session) {
     usuario = (session.user.email||'').split('@')[0];
-    $('quem').textContent = usuario;
+    $('quem').textContent = usuario; $('av').textContent = usuario.charAt(0).toUpperCase();
     if (!sg('pag') && PESSOAS.map(p=>p.toLowerCase()).includes(usuario)) pagPadrao = usuario.charAt(0).toUpperCase()+usuario.slice(1);
     carregarProjetos();
   }
