@@ -594,6 +594,8 @@ $('salvar').onclick = async () => {
 /* ---------- voz ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const EH_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+// Chrome, Edge, Firefox e app Google no iPhone: o reconhecimento do navegador existe mas não ouve — usa o ditado do teclado
+const IOS_SEM_VOZ = EH_IOS && /CriOS|EdgiOS|FxiOS|OPiOS|GSA\//.test(navigator.userAgent);
 const ERROS_VOZ = { 'not-allowed':'Permita o uso do microfone no navegador e tente de novo.', 'service-not-allowed':'Permita o uso do microfone no navegador e tente de novo.',
   'audio-capture':'Microfone não encontrado.', 'network':'Sem internet para reconhecer a voz.', 'language-not-supported':'Idioma não suportado.' };
 function ligarVoz(mic, dica, txt, aoTexto, padrao){
@@ -623,7 +625,7 @@ function ligarVoz(mic, dica, txt, aoTexto, padrao){
     try { r.start(); } catch(e){ rec = null; msg('Toque no microfone de novo.'); }
   }
   $(mic).onclick = () => {
-    if (!SR) { $(txt).focus(); msg('Toque no microfone do teclado do iPhone para ditar.'); return; }
+    if (!SR || IOS_SEM_VOZ) { $(txt).focus(); msg('Toque no microfone do teclado do iPhone para ditar.'); return; }
     if (rec) { try{ rec.stop(); }catch(e){} return; }           // 2o toque = terminar agora
     iniciarEscuta(0);
   };
